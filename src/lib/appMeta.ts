@@ -7,7 +7,7 @@ export const APP_CONTACT_EMAIL = 'contato@laudapdf.com.br'
 
 export const APP_META = {
   home: {
-    title: `${APP_NAME} — ${APP_TAGLINE.toLowerCase()}`,
+    title: `${APP_NAME} — Juntar, comprimir e converter PDF grátis`,
     description: 'Junte, divida, comprima, converta, proteja e compare PDFs com processamento local no navegador.',
   },
   faq: {
