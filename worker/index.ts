@@ -207,7 +207,7 @@ async function startPix(request: Request, env: Env): Promise<Response> {
   const user = await currentUser(request, env)
   const body = await readJson(request)
   const period = body.period
-  if (!isPixPeriod(period)) throw new HttpError(400, 'Escolha 1 mês ou 12 meses.')
+  if (!isPixPeriod(period)) throw new HttpError(400, 'Escolha 1, 3 ou 12 meses.')
   const email = user.email?.toLowerCase() ?? ''
   if (!isValidEmail(email)) throw new HttpError(400, 'Sua conta precisa de um e-mail válido para gerar o Pix.')
   const profile = await getProfile(env, supabaseKey, user.id)

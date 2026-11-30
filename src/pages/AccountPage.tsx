@@ -21,7 +21,7 @@ export default function AccountPage() {
   const pixPaid = useCallback(async (period: PixPeriod) => {
     await refreshProfile()
     setError('')
-    setNotice(`Pix recebido! Seu Premium está ativo por ${period === 'year' ? '12 meses' : '1 mês'}. Bom proveito.`)
+    setNotice(`Pix recebido! Seu Premium está ativo por ${period === 'year' ? '12 meses' : period === 'quarter' ? '3 meses' : '1 mês'}. Bom proveito.`)
   }, [refreshProfile])
 
   useEffect(() => { ensureLoaded() }, [ensureLoaded])

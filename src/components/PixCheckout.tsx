@@ -33,6 +33,7 @@ function saveOpenCharge(charge: OpenCharge | null) {
 
 const OPTIONS: { period: PixPeriod; label: string; price: string; note: string }[] = [
   { period: 'month', label: '1 mês', price: 'R$ 19,90', note: '30 dias de Premium' },
+  { period: 'quarter', label: '3 meses', price: 'R$ 54,90', note: 'economize R$ 4,80' },
   { period: 'year', label: '12 meses', price: 'R$ 199,00', note: 'economize R$ 39,80' },
 ]
 

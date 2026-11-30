@@ -135,17 +135,18 @@ export async function verifyWebhookSignature(input: {
 
 /* ---------- Pix avulso (1 mês ou 12 meses, sem renovação automática) ---------- */
 
-export type PixPeriod = 'month' | 'year'
+export type PixPeriod = 'month' | 'quarter' | 'year'
 
 export const PIX_PLANS: Record<PixPeriod, { amount: number; days: number; description: string }> = {
   month: { amount: 19.9, days: 30, description: 'Lauda Premium - 1 mês (Pix)' },
+  quarter: { amount: 54.9, days: 90, description: 'Lauda Premium - 3 meses (Pix)' },
   year: { amount: 199, days: 365, description: 'Lauda Premium - 12 meses (Pix)' },
 }
 
 /** Tempo para pagar o QR Code antes de ele expirar. */
 export const PIX_EXPIRES_MINUTES = 60
 
-const PIX_REF_RE = /^lauda-pix:(month|year):([0-9a-f-]{36})$/i
+const PIX_REF_RE = /^lauda-pix:(month|quarter|year):([0-9a-f-]{36})$/i
 
 export type PixPayment = {
   id: number | string
@@ -160,7 +161,7 @@ export type PixPayment = {
 }
 
 export function isPixPeriod(value: unknown): value is PixPeriod {
-  return value === 'month' || value === 'year'
+  return value === 'month' || value === 'quarter' || value === 'year'
 }
 
 export function pixExternalReference(userId: string, period: PixPeriod): string {

@@ -33,7 +33,7 @@ export function cancelPremium(): Promise<{ synced: boolean; status?: string }> {
   return callApi('/api/assinatura/cancelar')
 }
 
-export type PixPeriod = 'month' | 'year'
+export type PixPeriod = 'month' | 'quarter' | 'year'
 
 export type PixCharge = {
   id: string

@@ -88,6 +88,9 @@ describe('assinatura Premium (Mercado Pago)', () => {
       expect(approvedPixPurchase({ id: 1, status: 'approved', transaction_amount: 19.9, external_reference: ref })).toBeNull()
       expect(approvedPixPurchase({ id: 1, status: 'approved', transaction_amount: 199, external_reference: 'outra-coisa' })).toBeNull()
       expect(parsePixExternalReference(`lauda-pix:week:${USER}`)).toBeNull()
+      expect(approvedPixPurchase({ id: 2, status: 'approved', transaction_amount: 54.9, currency_id: 'BRL', external_reference: `lauda-pix:quarter:${USER}` })).toEqual({ period: 'quarter', userId: USER })
+      expect(approvedPixPurchase({ id: 2, status: 'approved', transaction_amount: 19.9, currency_id: 'BRL', external_reference: `lauda-pix:quarter:${USER}` })).toBeNull()
+      expect(PIX_PLANS.quarter.days).toBe(90)
     })
 
     it('soma os dias a partir de hoje ou do fim do Premium atual', () => {
