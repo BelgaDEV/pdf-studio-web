@@ -5,6 +5,8 @@
   "compatibility_date": "2026-10-06",
   "workers_dev": true,
   "preview_urls": true,
+  // Todo dia às 9h (UTC): consulta o Supabase para o projeto gratuito não pausar.
+  "triggers": { "crons": ["0 9 * * *"] },
   // O site é servido direto dos assets; só /api/* passa pelo Worker (assinatura).
   "assets": {
     "directory": "./dist",
@@ -47,6 +49,7 @@
       "name": "pdf-studio-web",
       "workers_dev": true,
       "preview_urls": true,
+      "triggers": { "crons": ["0 9 * * *"] },
       "assets": {
         "directory": "./dist",
         "binding": "ASSETS",

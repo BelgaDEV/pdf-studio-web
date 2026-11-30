@@ -340,7 +340,25 @@ async function handleApi(request: Request, env: Env, path: string): Promise<Resp
   }
 }
 
+/**
+ * Tarefa diária (Cron Trigger da Cloudflare): faz uma consulta real ao banco
+ * para o Supabase gratuito não pausar o projeto por falta de uso (7 dias).
+ */
+async function keepSupabaseAwake(env: Env): Promise<void> {
+  const key = env.SUPABASE_SECRET_KEY || env.SUPABASE_PUBLISHABLE_KEY
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/profiles?select=id&limit=1`, {
+    headers: { apikey: key, accept: 'application/json' },
+  })
+  console.log('Supabase acordado', res.status)
+}
+
+type ScheduledContext = { waitUntil(promise: Promise<unknown>): void }
+
 export default {
+  async scheduled(_controller: unknown, env: Env, ctx: ScheduledContext): Promise<void> {
+    ctx.waitUntil(keepSupabaseAwake(env))
+  },
+
   async fetch(request: Request, env: Env): Promise<Response> {
     const path = new URL(request.url).pathname
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(request)
