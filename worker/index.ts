@@ -328,6 +328,7 @@ async function webhook(request: Request, env: Env): Promise<Response> {
 }
 
 async function handleApi(request: Request, env: Env, path: string): Promise<Response> {
+  if (path === '/api/saude' && request.method === 'GET') return health(env)
   if (request.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
   switch (path) {
     case '/api/assinatura': return startSubscription(request, env)
@@ -341,22 +342,43 @@ async function handleApi(request: Request, env: Env, path: string): Promise<Resp
 }
 
 /**
- * Tarefa diária (Cron Trigger da Cloudflare): faz uma consulta real ao banco
- * para o Supabase gratuito não pausar o projeto por falta de uso (7 dias).
+ * Tarefa agendada (Cron Trigger da Cloudflare, 2x por dia): GRAVA a hora no
+ * banco (tabela keepalive) para o Supabase gratuito não pausar o projeto por
+ * falta de uso. Uma escrita conta como atividade com certeza, e a hora gravada
+ * permite conferir de fora, em /api/saude, que a tarefa está rodando.
  */
-async function keepSupabaseAwake(env: Env): Promise<void> {
-  const key = env.SUPABASE_SECRET_KEY || env.SUPABASE_PUBLISHABLE_KEY
-  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/profiles?select=id&limit=1`, {
-    headers: { apikey: key, accept: 'application/json' },
+async function keepSupabaseAwake(env: Env, source: string): Promise<number> {
+  const key = env.SUPABASE_SECRET_KEY
+  if (!key) { console.error('Keepalive sem SUPABASE_SECRET_KEY'); return 0 }
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/keepalive?on_conflict=id`, {
+    method: 'POST',
+    headers: { apikey: key, 'content-type': 'application/json', prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id: 1, pinged_at: new Date().toISOString(), source }),
   })
-  console.log('Supabase acordado', res.status)
+  if (!res.ok) console.error('Keepalive falhou', res.status, (await res.text()).slice(0, 300))
+  else console.log('Supabase acordado', res.status)
+  return res.status
+}
+
+/** GET /api/saude — o banco responde? Quando a tarefa agendada rodou por último? */
+async function health(env: Env): Promise<Response> {
+  const key = env.SUPABASE_SECRET_KEY
+  if (!key) return json({ banco: 'sem chave' }, 503)
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/keepalive?id=eq.1&select=pinged_at,source`, { headers: { apikey: key, accept: 'application/json' } })
+    if (!res.ok) return json({ banco: 'erro', status: res.status }, 503)
+    const rows = await res.json() as { pinged_at: string; source: string }[]
+    return json({ banco: 'ok', ultimaTarefa: rows[0]?.pinged_at ?? null, origem: rows[0]?.source ?? null })
+  } catch {
+    return json({ banco: 'fora do ar' }, 503)
+  }
 }
 
 type ScheduledContext = { waitUntil(promise: Promise<unknown>): void }
 
 export default {
   async scheduled(_controller: unknown, env: Env, ctx: ScheduledContext): Promise<void> {
-    ctx.waitUntil(keepSupabaseAwake(env))
+    ctx.waitUntil(keepSupabaseAwake(env, 'cron'))
   },
 
   async fetch(request: Request, env: Env): Promise<Response> {
